@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sectional Door BOM Generator</title>
+    <style>
+        /* --- START MODIFICATION FOR BACKGROUND & HEADER --- */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0; /* Reset default body margin */
+            background-color: #f4f4f4;
+            /* 1. BACKGROUND IMAGE */
+            background-image: url('{{ url_for("static", filename="background.jpg") }}'); /* ASSUMES image is named background.jpg in a 'static' folder */
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+        }
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            background-color: rgba(255, 255, 255, 0.9); /* Slightly transparent white bar */
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        .header-logo img {
+            /* 2. LOGO SIZE */
+            height: 50px; 
+            width: auto;
+        }
+        .header-info {
+            text-align: right;
+        }
+        .header-info p {
+            margin: 0;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        /* --- END MODIFICATION FOR BACKGROUND & HEADER --- */
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto; /* Center container horizontally */
+            background: rgba(255, 255, 255, 0.95); /* Semi-transparent white background for content */
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3); /* Stronger shadow to stand out from background */
+        }
+        h1 {
+            text-align: center;
+            margin-top: 0; /* Adjust h1 margin */
+        }
+        .form-section {
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .form-field {
+            display: flex;
+            flex-direction: column;
+        }
+        .form-field label {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .form-field input, .form-field select {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .checkbox-group label {
+            font-weight: bold;
+        }
+        .fascia-fields {
+            margin-top: 10px;
+            padding-left: 20px;
+        }
+        .fascia-fields input {
+            width: 100px;
+            margin-left: 10px;
+        }
+        .button-group {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .button-group button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .button-group button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="header-bar">
+        <div class="header-logo">
+            <img src="{{ url_for('static', filename='logo.png') }}" alt="Company Logo">
+        </div>
+        <div class="header-info">
+            <p>Revision Date: 19.05.2026</p>
+            <p>Document No: AZ-SD-BOM-002</p>
+        </div>
+    </div>
+    <div class="container">
+        <h1>Sectional Door BOM Generator</h1>
+        <form method="POST" action="/">
+            <div class="form-section">
+                <h2>Project Details</h2>
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label for="customer_name">Customer Name:</label>
+                        <input type="text" id="customer_name" name="customer_name">
+                    </div>
+                    <div class="form-field">
+                        <label for="work_order">Work Order No:</label>
+                        <input type="text" id="work_order" name="work_order">
+                    </div>
+                    <div class="form-field">
+                        <label for="sales_person">Sales Person:</label>
+                        <input type="text" id="sales_person" name="sales_person">
+                    </div>
+                    <div class="form-field">
+                        <label for="proposal_no">Proposal No:</label>
+                        <input type="text" id="proposal_no" name="proposal_no">
+                    </div>
+                    <div class="form-field">
+                        <label for="lift_type">Type of Lift:</label>
+                        <select id="lift_type" name="lift_type">
+                            <option value="LOW LIFT">LOW LIFT</option>
+                            <option value="HIGH LIFT">HIGH LIFT</option>
+                            <option value="HIGH LIFT SPRING MIDDLE FIXING">HIGH LIFT SPRING MIDDLE FIXING</option>
+                            <option value="VERTICAL LIFT">VERTICAL LIFT</option>
+                            <option value="VERTICAL LIFT SPRING MIDDLE FIXING">VERTICAL LIFT SPRING MIDDLE FIXING</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="site">Site:</label>
+                        <input type="text" id="site" name="site">
+                    </div>
+                    <div class="form-field">
+                        <label for="product">Product:</label>
+                        <select id="product" name="product">
+                            <option value="INDUSTRIAL SECTIONAL DOOR">INDUSTRIAL SECTIONAL DOOR</option>
+                            <option value="RESIDENTIAL GARAGE DOOR">RESIDENTIAL GARAGE DOOR</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="drawing_no">Drawing Number:</label>
+                        <input type="text" id="drawing_no" name="drawing_no">
+                    </div>
+                    <div class="form-field">
+                        <label for="date">Date:</label>
+                        <input type="text" id="date" name="date" value="{{ current_date }}">
+                    </div>
+                    <div class="form-field">
+                        <label for="fixing_type">Fixing Type:</label>
+                        <input type="text" id="fixing_type" name="fixing_type">
+                    </div>
+                    <div class="form-field">
+                        <label for="clear_width">Clear Width (mm):</label>
+                        <input type="number" id="clear_width" name="clear_width" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="clear_height">Clear Height (mm):</label>
+                        <input type="number" id="clear_height" name="clear_height" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>Component Selection</h2>
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label for="panel_description">Panel Description:</label>
+                        <select id="panel_description" name="panel_description" required>
+                            {% for panel in panel_descriptions %}
+                            <option value="{{ panel }}">{{ panel }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="handle_desc">Handle:</label>
+                        <select id="handle_desc" name="handle_desc">
+                            {% for handle in handle_descriptions %}
+                            <option value="{{ handle }}">{{ handle }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-field checkbox-group">
+                        <input type="checkbox" id="rect_window_check" name="rect_window_check" onchange="toggleQty(this, 'rect_window_qty')">
+                        <label for="rect_window_check">Rectangle Window:</label>
+                        <input type="number" id="rect_window_qty" name="rect_window_qty" style="display: none;">
+                    </div>
+                    <div class="form-field">
+                        <label for="drum_desc">Drum:</label>
+                        <select id="drum_desc" name="drum_desc"></select>
+                    </div>
+                    <div class="form-field checkbox-group">
+                        <input type="checkbox" id="round_window_check" name="round_window_check" onchange="toggleQty(this, 'round_window_qty')">
+                        <label for="round_window_check">Round Window:</label>
+                        <input type="number" id="round_window_qty" name="round_window_qty" style="display: none;">
+                    </div>
+                    <div class="form-field">
+                        <label for="shaft_desc">Shaft:</label>
+                        <select id="shaft_desc" name="shaft_desc">
+                            <option value="TUBULAR SHAFT">TUBULAR SHAFT</option>
+                            <option value="SOLID SHAFT">SOLID SHAFT</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-field full-view-fields" style="display: none;">
+                        <label for="polycarbonate_sheet">Polycarbonate Sheet (Qty/Details):</label>
+                        <input type="text" id="polycarbonate_sheet" name="polycarbonate_sheet">
+                    </div>
+                    <div class="form-field full-view-fields" style="display: none;">
+                        <label for="side_profile">END PROFILE (Qty):</label>
+                        <input type="text" id="side_profile" name="side_profile">
+                    </div>
+                    <div class="form-field full-view-fields" style="display: none;">
+                        <label for="top_profile">Top Profile (Qty):</label>
+                        <input type="text" id="top_profile" name="top_profile">
+                    </div>
+                    <div class="form-field full-view-fields" style="display: none;">
+                        <label for="bottom_profile"> AL BOTTOM PROFILE (Qty):</label>
+                        <input type="text" id="bottom_profile" name="bottom_profile">
+                    </div>
+                    <div class="form-field full-view-fields" style="display: none;">
+                        <label for="centre_profile">Centre Profile (Qty):</label>
+                        <input type="text" id="centre_profile" name="centre_profile">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="bracket_size">Bracket Size:</label>
+                        <select id="bracket_size" name="bracket_size">
+                            <option value="86MM">86MM</option>
+                            <option value="111MM">111MM</option>
+                            <option value="127MM">127MM</option>
+                            <option value="152MM">152MM</option>
+                        </select>
+                    </div>
+                    <div class="form-field checkbox-group">
+                        <input type="checkbox" id="add_coupler" name="add_coupler">
+                        <label for="add_coupler">Add Coupler</label>
+                    </div>
+                    <div class="form-field">
+                        <label for="operator_desc">Operator:</label>
+                        <select id="operator_desc" name="operator_desc">
+                            {% for operator in operator_descriptions %}
+                            <option value="{{ operator }}">{{ operator }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-field" id="headroom-field">
+                        <label for="headroom">Headroom (mm):</label>
+                        <input type="number" id="headroom" name="headroom" value="500">
+                    </div>
+                    <div class="form-field">
+                        <label for="spring_size">Spring Size:</label>
+                        <input type="text" id="spring_size" name="spring_size" value="IDxWDxL: 76.2x19.05x3050">
+                    </div>
+                    <div class="form-field">
+                        <label for="spring_qty">Spring Qty:</label>
+                        <input type="number" id="spring_qty" name="spring_qty" value="1">
+                    </div>
+                    <div class="form-field">
+                        <label for="cable_wire">Cable Wire:</label>
+                        <select id="cable_wire" name="cable_wire">
+                            <option value="No Cable">No Cable</option>
+                            <option value="CABLE WIRE 3MM">CABLE WIRE 3MM</option>
+                            <option value="CABLE WIRE 4MM">CABLE WIRE 4MM</option>
+                            <option value="CABLE WIRE 5MM">CABLE WIRE 5MM</option>
+                            <option value="CABLE WIRE 6MM">CABLE WIRE 6MM</option>
+                        </select>
+                    </div>
+                </div>
+
+                <hr style="margin-top: 20px;">
+                
+                <div class="form-grid">
+                    <div class="form-field checkbox-group">
+                        <input type="checkbox" id="add_spring_break" name="add_spring_break">
+                        <label for="add_spring_break">Add Spring Break</label>
+                    </div>
+                    <div class="form-field checkbox-group">
+                        <input type="checkbox" id="add_cable_break" name="add_cable_break">
+                        <label for="add_cable_break">Add Cable Break</label>
+                    </div>
+                    <div class="form-field checkbox-group">
+                        <input type="checkbox" id="fascia_check" name="fascia_check" onchange="toggleFasciaFields()">
+                        <label for="fascia_check">FASCIA</label>
+                    </div>
+                    <div class="form-field checkbox-group">
+                        <input type="checkbox" id="add_spring_bumper" name="add_spring_bumper">
+                        <label for="add_spring_bumper">Add Spring Bumper</label>
+                    </div>
+                    <div class="form-field">
+                        <label for="branding_option">Branding Required:</label>
+                        <select id="branding_option" name="branding_option">
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="push_button_option">Push Button:</label>
+                        <select id="push_button_option" name="push_button_option">
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="photocell_option">Photocell:</label>
+                        <select id="photocell_option" name="photocell_option">
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="support_frame_option">Support Frame:</label>
+                        <select id="support_frame_option" name="support_frame_option">
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="safety_sensor_option">Safety Sensor:</label>
+                        <select id="safety_sensor_option" name="safety_sensor_option">
+                            <option value="No">No</option>
+                            <option value="Air bag Sensor">Air bag Sensor</option>
+                            <option value="Safety Edge Sensor">Safety Edge Sensor</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="manual_release_option">Manual Release:</label>
+                        <select id="manual_release_option" name="manual_release_option">
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="fascia-fields" style="display: none;" class="form-grid fascia-fields">
+                    <div class="form-field">
+                        <label for="fascia_width">Fascia Width (mm):</label>
+                        <input type="number" id="fascia_width" name="fascia_width">
+                    </div>
+                    <div class="form-field">
+                        <label for="fascia_length">Fascia Length (mm):</label>
+                        <input type="number" id="fascia_length" name="fascia_length">
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="button-group">
+                <button type="submit">Generate BOM</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const liftTypeSelect = document.getElementById('lift_type');
+        const drumSelect = document.getElementById('drum_desc');
+        const headroomField = document.getElementById('headroom-field');
+        const fasciaCheck = document.getElementById('fascia_check');
+        const fasciaFields = document.getElementById('fascia-fields');
+        const panelSelect = document.getElementById('panel_description'); 
+        const rectWindowGroup = document.querySelector('.form-field.checkbox-group input[name="rect_window_check"]').closest('.form-field.checkbox-group');
+        const roundWindowGroup = document.querySelector('.form-field.checkbox-group input[name="round_window_check"]').closest('.form-field.checkbox-group');
+        const fullViewFields = document.querySelectorAll('.full-view-fields'); 
+        const drumOptions = {{ drum_options | safe }};
+
+        function updateDrumOptions() {
+            const selectedLiftType = liftTypeSelect.value;
+            const options = drumOptions[selectedLiftType] || [];
+            
+            drumSelect.innerHTML = '';
+            options.forEach(option => {
+                const opt = document.createElement('option');
+                opt.value = option;
+                opt.textContent = option;
+                drumSelect.appendChild(opt);
+            });
+            if (options.length > 0) {
+                drumSelect.value = options[0];
+            }
+
+            if (selectedLiftType.includes('HIGH LIFT') || selectedLiftType.includes('VERTICAL LIFT')) {
+                headroomField.style.display = 'flex';
+            } else {
+                headroomField.style.display = 'none';
+                document.getElementById('headroom').value = 0;
+            }
+        }
+
+        function toggleQty(checkbox, inputId) {
+            const input = document.getElementById(inputId);
+            if (checkbox.checked) {
+                input.style.display = 'block';
+                input.required = true;
+                input.value = 1;
+            } else {
+                input.style.display = 'none';
+                input.required = false;
+                input.value = '';
+            }
+        }
+
+        function toggleFasciaFields() {
+            fasciaFields.style.display = fasciaCheck.checked ? 'grid' : 'none';
+        }
+
+        function togglePanelFields() { 
+            const isFullView = panelSelect.value === 'Full view panel';
+
+            // Toggle Window/Qty fields
+            rectWindowGroup.style.display = isFullView ? 'none' : 'flex';
+            roundWindowGroup.style.display = isFullView ? 'none' : 'flex';
+
+            // Toggle Full View Profile fields
+            fullViewFields.forEach(field => {
+                field.style.display = isFullView ? 'flex' : 'none';
+            });
+            
+            // Ensure window qty inputs are reset and hidden if Full View is active
+            if (isFullView) {
+                document.getElementById('rect_window_check').checked = false;
+                document.getElementById('round_window_check').checked = false;
+                document.getElementById('rect_window_qty').style.display = 'none';
+                document.getElementById('round_window_qty').style.display = 'none';
+            } else {
+                // Clear Full View fields when switching back
+                const fullViewInputs = document.querySelectorAll('.full-view-fields input[type="text"]');
+                fullViewInputs.forEach(input => input.value = '');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateDrumOptions();
+            toggleFasciaFields();
+            togglePanelFields(); 
+
+            liftTypeSelect.addEventListener('change', updateDrumOptions);
+            panelSelect.addEventListener('change', togglePanelFields); 
+        });
+    </script>
+</body>
+</html>
